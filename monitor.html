@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Monitoring with Tokens</title>
+<style>
+  body { font-family: Arial, sans-serif; text-align: center; margin: 0; }
+  #controls { padding: 15px; background: #007BFF; color: white; }
+  #warning { display: none; color: red; font-size: 18px; font-weight: bold; margin-top: 10px; }
+  #log { margin: 10px; text-align: left; font-size: 14px; background: #f8f8f8; border: 1px solid #ccc; padding: 10px; height: 150px; overflow-y: auto; }
+  iframe { width: 100%; height: 80vh; border: none; }
+  button { padding: 10px 20px; font-size: 16px; margin: 5px; border-radius: 5px; border: none; cursor: pointer; }
+  #startBtn { background: #28a745; color: white; }
+  #generateBtn { background: #ffc107; color: black; }
+</style>
+</head>
+<body>
+
+<div id="controls">
+  <button id="startBtn">▶ Start Monitoring</button>
+  <button id="generateBtn">✨ Generate Image</button>
+  <p>Tokens left: <span id="tokens">9</span></p>
+  <p id="warning">⚠️ You switched tabs or minimized the window!</p>
+</div>
+
+<iframe id="aiFrame" src="https://huggingface.co/spaces/stabilityai/stable-diffusion"></iframe>
+
+<div id="log"></div>
+
+<script>
+let monitoring = false;
+let tokens = 9;
+
+// Logging function
+function logEvent(msg) {
+  const log = document.getElementById("log");
+  const timestamp = new Date().toLocaleTimeString();
+  log.innerHTML += `[${timestamp}] ${msg}<br>`;
+  log.scrollTop = log.scrollHeight;
+}
+
+// Start monitoring
+document.getElementById("startBtn").addEventListener("click", function() {
+  if (monitoring) return;
+  monitoring = true;
+  alert("✅ Monitoring started!");
+  logEvent("Monitoring started");
+
+  document.addEventListener("visibilitychange", function() {
+    if (!monitoring) return;
+    const warning = document.getElementById("warning");
+    if (document.hidden) {
+      warning.style.display = "block";
+      logEvent("User switched away from AI tab");
+    } else {
+      warning.style.display = "none";
+      logEvent("User returned to AI tab");
+    }
+  });
+
+  window.addEventListener("blur", function() {
+    if (!monitoring) return;
+    document.getElementById("warning").style.display = "block";
+    logEvent("User minimized or left the AI window");
+  });
+
+  window.addEventListener("focus", function() {
+    if (!monitoring) return;
+    document.getElementById("warning").style.display = "none";
+    logEvent("User refocused AI window");
+  });
+});
+
+// Generate image button
+document.getElementById("generateBtn").addEventListener("click", function() {
+  if (tokens <= 0) {
+    alert("❌ You have no tokens left!");
+    logEvent("User tried to generate image with 0 tokens");
+    return;
+  }
+  tokens -= 1;
+  document.getElementById("tokens").textContent = tokens;
+  alert("✅ Image generated! 1 token used.");
+  logEvent("User generated an image. Tokens left: " + tokens);
+});
+</script>
+
+</body>
+</html>
